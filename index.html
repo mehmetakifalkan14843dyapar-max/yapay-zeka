@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Türkiye Resmi Hava Durumu</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: #e0f0ff;
+}
+select, button {
+    padding: 10px;
+    margin: 10px;
+    font-size: 16px;
+}
+table {
+    margin: auto;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+th, td {
+    border: 1px solid #333;
+    padding: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🇹🇷 Türkiye Hava Durumu</h2>
+
+<select id="sehir"></select>
+<br>
+<button onclick="getWeather()">Göster</button>
+
+<div id="sonuc"></div>
+
+<script>
+
+// Şehirler (kısa liste, istersen 81 il yaparım)
+const iller = {
+    "Istanbul":[41.0082,28.9784],
+    "Ankara":[39.9334,32.8597],
+    "Izmir":[38.4192,27.1287],
+    "Antalya":[36.8969,30.7133],
+    "Karabuk":[41.2061,32.6204]
+};
+
+// dropdown doldur
+let select = document.getElementById("sehir");
+for (let il in iller) {
+    let option = document.createElement("option");
+    option.text = il;
+    select.add(option);
+}
+
+// hava kodları
+const WMO = {
+    0:"Açık ☀️",1:"Açık 🌤️",2:"Parçalı ⛅",3:"Bulutlu ☁️",
+    61:"Yağmur 🌧️",63:"Yağmur 🌧️",80:"Sağanak 🌧️",95:"Fırtına ⛈️"
+};
+
+function getWeather(){
+
+    let sehir = document.getElementById("sehir").value;
+    let lat = iller[sehir][0];
+    let lon = iller[sehir][1];
+
+    let url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=Europe/Istanbul`;
+
+    fetch(url)
+    .then(res => res.json())
+    .then(data => {
+
+        let html = "<table><tr><th>Tarih</th><th>Durum</th><th>Max</th><th>Min</th></tr>";
+
+        for(let i=0;i<data.daily.time.length;i++){
+
+            let tarih = data.daily.time[i];
+            let durum = WMO[data.daily.weathercode[i]] || "Bulutlu";
+
+            html += `<tr>
+                <td>${tarih}</td>
+                <td>${durum}</td>
+                <td>${data.daily.temperature_2m_max[i]}°C</td>
+                <td>${data.daily.temperature_2m_min[i]}°C</td>
+            </tr>`;
+        }
+
+        html += "</table>";
+
+        document.getElementById("sonuc").innerHTML = html;
+    });
+}
+
+</script>
+
+</body>
+</html>
